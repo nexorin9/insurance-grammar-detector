@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医保结算「语法」检测报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .summary-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .summary-card.red {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+        .summary-card.orange {
+            background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+        }
+        .summary-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        .summary-card .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .risk-high {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .risk-medium {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .risk-low {
+            color: #27ae60;
+        }
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            text-align: center;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 科室级「语法错误」报告</h1>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>记录总数</h3>
+                <div class="value" id="total-records">-</div>
+            </div>
+            <div class="summary-card red">
+                <h3>违规记录数</h3>
+                <div class="value" id="violation-count">-</div>
+            </div>
+            <div class="summary-card orange">
+                <h3>总拒付金额</h3>
+                <div class="value" id="rejection-amount">-</div>
+            </div>
+            <div class="summary-card green">
+                <h3>整体违规率</h3>
+                <div class="value" id="violation-rate">-</div>
+            </div>
+        </div>
+
+        <h2>科室排名</h2>
+        <table id="dept-table">
+            <thead>
+                <tr>
+                    <th>科室代码</th>
+                    <th>违规数</th>
+                    <th>违规率</th>
+                    <th>拒付金额</th>
+                    <th>风险等级</th>
+                </tr>
+            </thead>
+            <tbody id="dept-tbody">
+            </tbody>
+        </table>
+
+        <div class="chart-container">
+            <canvas id="deptChart"></canvas>
+        </div>
+
+        <h2>规则详情</h2>
+        <table id="rules-table">
+            <thead>
+                <tr>
+                    <th>诊断编码</th>
+                    <th>操作编码</th>
+                    <th>支持度</th>
+                    <th>拒付率</th>
+                    <th>样本数</th>
+                    <th>风险等级</th>
+                </tr>
+            </thead>
+            <tbody id="rules-tbody">
+            </tbody>
+        </table>
+
+        <div class="footer">
+            <p>医保结算「语法」检测器 | 生成时间: <span id="generate-time">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        // 数据填充示例
+        const reportData = {
+            totalRecords: 5000,
+            violationCount: 856,
+            rejectionAmount: 4256800,
+            violationRate: 0.171,
+            departments: [
+                { code: 'CARD', violations: 156, rate: 0.235, amount: 890000, risk: 'HIGH' },
+                { code: 'PULM', violations: 134, rate: 0.212, amount: 720000, risk: 'HIGH' },
+                { code: 'ORTHO', violations: 98, rate: 0.185, amount: 580000, risk: 'MEDIUM' }
+            ],
+            rules: []
+        };
+
+        document.getElementById('total-records').textContent = reportData.totalRecords;
+        document.getElementById('violation-count').textContent = reportData.violationCount;
+        document.getElementById('rejection-amount').textContent = '¥' + reportData.rejectionAmount.toLocaleString();
+        document.getElementById('violation-rate').textContent = (reportData.violationRate * 100).toFixed(1) + '%';
+        document.getElementById('generate-time').textContent = new Date().toLocaleString();
+
+        // 渲染科室表格
+        const deptTbody = document.getElementById('dept-tbody');
+        reportData.departments.forEach(dept => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${dept.code}</td>
+                <td>${dept.violations}</td>
+                <td>${(dept.rate * 100).toFixed(1)}%</td>
+                <td>¥${dept.amount.toLocaleString()}</td>
+                <td class="risk-${dept.risk.toLowerCase()}">${dept.risk === 'HIGH' ? '🔴高危' : dept.risk === 'MEDIUM' ? '🟡中危' : '🟢低危'}</td>
+            `;
+            deptTbody.appendChild(row);
+        });
+
+        // 图表
+        const ctx = document.getElementById('deptChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: reportData.departments.map(d => d.code),
+                datasets: [{
+                    label: '违规数',
+                    data: reportData.departments.map(d => d.violations),
+                    backgroundColor: 'rgba(231, 76, 60, 0.8)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '各科室违规数量对比'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "record_count": 5000,
+  "dept_count": 10,
+  "diagnosis_distribution": {
+    "呼吸系统疾病": 0.25,
+    "循环系统疾病": 0.20,
+    "消化系统疾病": 0.15,
+    "内分泌疾病": 0.15,
+    "泌尿系统疾病": 0.08,
+    "神经系统疾病": 0.07,
+    "肌肉骨骼疾病": 0.05,
+    "损伤中毒": 0.05
+  },
+  "rejection_base_rate": 0.15,
+  "high_risk_combinations": [
+    {"diagnosis": "J18.900", "operation": "96.050", "rejection_rate": 0.75},
+    {"diagnosis": "J18.900", "operation": "81.540", "rejection_rate": 0.80},
+    {"diagnosis": "J44.151", "operation": "36.120", "rejection_rate": 0.70},
+    {"diagnosis": "E11.900", "operation": "54.210", "rejection_rate": 0.65},
+    {"diagnosis": "E11.900", "operation": "81.540", "rejection_rate": 0.70},
+    {"diagnosis": "I10.x00", "operation": "54.210", "rejection_rate": 0.60},
+    {"diagnosis": "I10.x00", "operation": "01.240", "rejection_rate": 0.65},
+    {"diagnosis": "I63.900", "operation": "45.230", "rejection_rate": 0.55},
+    {"diagnosis": "K74.602", "operation": "51.230", "rejection_rate": 0.60},
+    {"diagnosis": "N18.900", "operation": "99.600", "rejection_rate": 0.50}
+  ],
+  "operation_weights": {
+    "96.050": 1.5,
+    "36.120": 1.3,
+    "81.540": 1.4,
+    "01.240": 1.3,
+    "54.210": 1.2
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "insurance-grammar-detector",
+  "version": "1.0.0",
+  "description": "医保结算「语法」检测器 - 用上下文无关语法建模医保结算操作序列，自动检测高频拒付模式",
+  "main": "index.js",
+  "bin": {
+    "ig-detector": "./bin/cli.js"
+  },
+  "scripts": {
+    "analyze": "node ./bin/cli.js analyze",
+    "generate-data": "node ./bin/cli.js generate-data",
+    "list-rules": "node ./bin/cli.js list-rules",
+    "export-rules": "node ./bin/cli.js export-rules",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "medical-insurance",
+    "healthcare",
+    "fp-growth",
+    "detection"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^12.0.0",
+    "ora": "^8.0.0"
+  }
+}

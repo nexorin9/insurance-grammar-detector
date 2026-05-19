@@ -1,0 +1,31 @@
+{
+  "min_support": 0.03,
+  "min_rejection_rate": 0.3,
+  "min_sample_count": 20,
+  "max_rules_per_dept": 50,
+  "high_severity_threshold": 0.6,
+  "risk_levels": {
+    "HIGH": {
+      "min_rejection_rate": 0.6,
+      "description": "高风险 - 需重点关注"
+    },
+    "MEDIUM": {
+      "min_rejection_rate": 0.4,
+      "description": "中风险 - 建议核查"
+    },
+    "LOW": {
+      "min_rejection_rate": 0.0,
+      "description": "低风险 - 常规监控"
+    }
+  },
+  "filtering": {
+    "min_diagnosis_operation_pairs": 2,
+    "exclude_single_operation_rules": true,
+    "exclude_diagnosis_only_rules": true
+  },
+  "output": {
+    "max_rules_display": 50,
+    "include_rule_explanations": true,
+    "include_recommendations": true
+  }
+}
